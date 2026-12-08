@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Networking to the user's self-hosted Archivist backend. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- In-app voice-memo recording (an explicit capture surface, not background listening). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!--
+      Deliberately absent: READ_SMS, READ_CALL_LOG, ACCESS_FINE_LOCATION as a
+      background/foreground tracking permission. SMS/call-log data enters only
+      via user-initiated file import (see capture/SmsCallLogImporter.kt and
+      docs/ARCHITECTURE.md). GPS comes from EXIF on imported media, not live
+      device location.
+    -->
+
+    <application
+        android:name=".ArchivistApplication"
+        android:allowBackup="true"
+        android:label="Archivist"
+        android:theme="@style/Theme.Archivist">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Archivist">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Share-sheet target: lets the user share a screenshot, photo, or
+             document from any app straight into Archivist. -->
+        <activity
+            android:name=".capture.ShareReceiverActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Archivist">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge" />
+
+    </application>
+</manifest>
